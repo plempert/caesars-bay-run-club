@@ -75,7 +75,7 @@ function show(runs) {
 }
 
 try {
-  const response = await fetch('runs.json');
+  const response = await fetch('runs.json', { cache: 'no-cache' });
   if (!response.ok) throw new Error(`runs.json: ${response.status}`);
   show(await response.json());
 } catch (error) {
