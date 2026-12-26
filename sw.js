@@ -1,8 +1,8 @@
-const CACHE = 'caesars-bay-run-club-v5';
+const CACHE = 'caesars-bay-run-club-v6';
 const SHELL = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
   'app.js', 'runs.json',
-  'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
+  'icons/icon-192.png', 'icons/icon-512.png',
 ];
 
 self.addEventListener('install', (event) => {
