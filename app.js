@@ -27,7 +27,7 @@ function details(run) {
   const lines = [
     run.title,
     [run.meet && `Meet @ ${run.meet}`, run.run && `Run @ ${run.run}`].filter(Boolean).join(' · '),
-    run.place && `Meet at ${run.place}`,
+    run.place && (/^(in|out)side /i.test(run.place) ? `Meet ${run.place}` : `Meet at ${run.place}`),
     [run.distance, run.pace].filter(Boolean).join(' · '),
     run.notes,
   ].filter(Boolean);
