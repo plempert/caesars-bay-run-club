@@ -10,31 +10,35 @@ function el(tag, className, text) {
   return node;
 }
 
-// Run dates are Brooklyn dates, whatever time zone the phone is in.
-const today = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
-}).format(new Date());
+// A run counts as past one hour after it starts, in Brooklyn time.
+const cutoff = new Date(Date.now() - 60 * 60 * 1000)
+  .toLocaleString('sv-SE', { timeZone: 'America/New_York' }).slice(0, 16);
 
-function dateElement(run, options) {
-  const time = el('time', '', new Date(`${run.date}T12:00:00Z`)
-    .toLocaleDateString('en-US', { timeZone: 'UTC', ...options }));
-  time.dateTime = run.date;
-  return time;
+function startOf(run) {
+  const [, hour, minute, half] = /^(\d+):(\d+) *([AP])M$/i.exec(run.run || run.meet || '') || [0, 11, 59, 'P'];
+  const hour24 = (hour % 12) + (half.toUpperCase() === 'P' ? 12 : 0);
+  return `${run.date} ${String(hour24).padStart(2, '0')}:${minute}`;
 }
 
-function upcomingRun(run) {
+function details(run) {
+  const date = el('time', '', new Date(`${run.date}T12:00:00Z`)
+    .toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }));
+  date.dateTime = run.date;
+  const lines = [
+    run.title,
+    [run.meet && `Meet @ ${run.meet}`, run.run && `Run @ ${run.run}`].filter(Boolean).join(' · '),
+    run.place && `Meet at ${run.place}`,
+    [run.distance, run.pace].filter(Boolean).join(' · '),
+    run.notes,
+  ].filter(Boolean);
+  return [date, ...lines.map((line) => el('span', '', line))];
+}
+
+function stravaButton(contents, label) {
   const item = el('li');
   const link = el('a', 'run');
   link.href = STRAVA;
-  link.append(el('strong', '', run.title));
-  link.append(dateElement(run, { weekday: 'long', month: 'short', day: 'numeric' }));
-  const times = [run.meet && `Meet @ ${run.meet}`, run.run && `Run @ ${run.run}`].filter(Boolean).join(' · ');
-  if (times) link.append(el('span', '', times));
-  if (run.place) link.append(el('span', '', `Meet at ${run.place}`));
-  const effort = [run.distance, run.pace].filter(Boolean).join(' · ');
-  if (effort) link.append(el('span', '', effort));
-  if (run.notes) link.append(el('span', '', run.notes));
-  link.append(el('span', 'open', 'Open in Strava'));
+  link.append(...contents, el('span', 'open', `${label} ↗`));
   item.append(link);
   return item;
 }
@@ -42,19 +46,18 @@ function upcomingRun(run) {
 function pastRun(run) {
   const item = el('li', 'past-run');
   item.tabIndex = -1;
-  item.append(dateElement(run, { month: 'short', day: 'numeric', year: 'numeric' }), el('h3', '', run.title));
-  const effort = [run.distance, run.pace].filter(Boolean).join(' · ');
-  if (effort) item.append(el('p', '', effort));
+  item.append(...details(run));
   return item;
 }
 
 function show(runs) {
-  const byDate = [...runs].sort((a, b) => a.date.localeCompare(b.date));
-  const upcoming = byDate.filter((run) => run.date >= today);
-  const past = byDate.filter((run) => run.date < today).reverse();
+  const sorted = [...runs].sort((a, b) => startOf(a).localeCompare(startOf(b)));
+  const upcoming = sorted.filter((run) => startOf(run) > cutoff);
+  const past = sorted.filter((run) => startOf(run) <= cutoff).reverse();
 
-  $('upcoming').replaceChildren(...upcoming.map(upcomingRun));
-  $('upcoming-note').textContent = upcoming.length ? '' : 'The next run isn’t posted yet. Check Strava or Instagram for news.';
+  $('upcoming').replaceChildren(...(upcoming.length
+    ? upcoming.map((run) => stravaButton(details(run), 'View on Strava'))
+    : [stravaButton([], 'See what’s next on Strava')]));
 
   $('past').replaceChildren(...past.slice(0, PAST_SHOWN).map(pastRun));
   $('past-note').textContent = past.length ? '' : 'Finished runs will show up here.';
@@ -77,8 +80,8 @@ try {
   show(await response.json());
 } catch (error) {
   console.error(error);
-  $('upcoming-note').textContent = 'The runs didn’t load. Check Strava for the schedule.';
-  $('past-note').textContent = '';
+  $('upcoming').replaceChildren(stravaButton([], 'See the schedule on Strava'));
+  $('past-note').textContent = 'The runs didn’t load.';
 }
 
 navigator.serviceWorker?.register('sw.js');

@@ -21,7 +21,7 @@ Edit [`runs.json`](https://github.com/plempert/caesars-bay-run-club/edit/main/ru
 }
 ```
 
-Separate runs with a comma. Only `date` (year-month-day) and `title` are required. Order doesn't matter: runs are sorted by date, and each moves to Past Runs the day after it happens.
+Separate runs with a comma. Only `date` (year-month-day) is required. Write times like `9:15 AM`. Order doesn't matter: runs are sorted by date, and each moves to Past Runs an hour after it starts.
 
 ## Run locally
 
