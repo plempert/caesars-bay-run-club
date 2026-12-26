@@ -29,4 +29,4 @@ Separate runs with a comma. Only `date` (year-month-day) is required. Write time
 python3 -m http.server 4191 --bind 127.0.0.1
 ```
 
-Plain HTML, CSS and JavaScript, with no build step. The home screen icons are PNG copies of `icons/icon.svg`.
+Plain HTML, CSS and JavaScript, with no build step.
