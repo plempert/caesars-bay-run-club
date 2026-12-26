@@ -34,13 +34,19 @@ function details(run) {
   return [date, ...lines.map((line) => el('span', '', line))];
 }
 
-function stravaButton(contents, label) {
+function stravaLink(...contents) {
   const item = el('li');
   const link = el('a', 'run');
   link.href = STRAVA;
-  link.append(...contents, el('span', 'open', `${label} ↗`));
+  link.append(...contents);
   item.append(link);
   return item;
+}
+
+function upcomingRun(run) {
+  const arrow = el('span', 'arrow', '↗');
+  arrow.setAttribute('aria-hidden', 'true');
+  return stravaLink(...details(run), arrow);
 }
 
 function pastRun(run) {
@@ -56,8 +62,8 @@ function show(runs) {
   const past = sorted.filter((run) => startOf(run) <= cutoff).reverse();
 
   $('upcoming').replaceChildren(...(upcoming.length
-    ? upcoming.map((run) => stravaButton(details(run), 'View on Strava'))
-    : [stravaButton([], 'See what’s next on Strava')]));
+    ? upcoming.map(upcomingRun)
+    : [stravaLink(el('span', 'open', 'See what’s next on Strava ↗'))]));
 
   $('past').replaceChildren(...past.slice(0, PAST_SHOWN).map(pastRun));
   $('past-note').textContent = past.length ? '' : 'Finished runs will show up here.';
@@ -80,7 +86,7 @@ try {
   show(await response.json());
 } catch (error) {
   console.error(error);
-  $('upcoming').replaceChildren(stravaButton([], 'See the schedule on Strava'));
+  $('upcoming').replaceChildren(stravaLink(el('span', 'open', 'See the schedule on Strava ↗')));
   $('past-note').textContent = 'The runs didn’t load.';
 }
 
