@@ -21,6 +21,7 @@ section + section { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px sol
 
 .run { display: block; position: relative; padding: 1rem; border: 1px solid #ccd3dc; border-radius: 10px; color: inherit; text-decoration: none; }
 li + li { margin-top: 1rem; }
+.break { font-weight: 700; }
 time { display: block; font-weight: 600; }
 li span { display: block; }
 .past-run span { color: #56616f; }

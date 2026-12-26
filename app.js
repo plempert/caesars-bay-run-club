@@ -46,7 +46,8 @@ function stravaLink(...contents) {
 function upcomingRun(run) {
   const arrow = el('span', 'arrow', '↗');
   arrow.setAttribute('aria-hidden', 'true');
-  return stravaLink(...details(run), arrow);
+  const item = stravaLink(...details(run), arrow);
+  return run.break ? [el('li', 'break', run.break), item] : [item];
 }
 
 function pastRun(run) {
@@ -62,7 +63,7 @@ function show(runs) {
   const past = sorted.filter((run) => startOf(run) <= cutoff).reverse();
 
   $('upcoming').replaceChildren(...(upcoming.length
-    ? upcoming.map(upcomingRun)
+    ? upcoming.flatMap(upcomingRun)
     : [stravaLink(el('span', 'open', 'See what’s next on Strava ↗'))]));
 
   $('past').replaceChildren(...past.slice(0, PAST_SHOWN).map(pastRun));

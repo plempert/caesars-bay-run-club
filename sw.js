@@ -1,4 +1,4 @@
-const CACHE = 'caesars-bay-run-club-v7';
+const CACHE = 'caesars-bay-run-club-v8';
 const SHELL = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
   'app.js', 'runs.json',
