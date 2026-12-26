@@ -1,4 +1,5 @@
 const PAST_SHOWN = 3;
+const STRAVA = 'https://www.strava.com/clubs/2454789';
 
 const $ = (id) => document.getElementById(id);
 
@@ -22,25 +23,19 @@ function dateElement(run, options) {
 }
 
 function upcomingRun(run) {
-  const item = el('li', 'run');
-  item.append(el('h3', '', run.title));
-
-  const facts = el('div', 'facts');
-  const day = el('p');
-  day.append(dateElement(run, { weekday: 'long' }), dateElement(run, { month: 'short', day: 'numeric' }));
-  facts.append(day);
-  if (run.meet || run.run) {
-    const times = el('p');
-    if (run.meet) times.append(el('span', '', `Meet @ ${run.meet}`));
-    if (run.run) times.append(el('span', '', `Run @ ${run.run}`));
-    facts.append(times);
-  }
-  if (run.place) facts.append(el('p', '', `Meet at ${run.place}`));
-  item.append(facts);
-
+  const item = el('li');
+  const link = el('a', 'run');
+  link.href = STRAVA;
+  link.append(el('strong', '', run.title));
+  link.append(dateElement(run, { weekday: 'long', month: 'short', day: 'numeric' }));
+  const times = [run.meet && `Meet @ ${run.meet}`, run.run && `Run @ ${run.run}`].filter(Boolean).join(' · ');
+  if (times) link.append(el('span', '', times));
+  if (run.place) link.append(el('span', '', `Meet at ${run.place}`));
   const effort = [run.distance, run.pace].filter(Boolean).join(' · ');
-  if (effort) item.append(el('p', 'effort', effort));
-  if (run.notes) item.append(el('p', 'notes', run.notes));
+  if (effort) link.append(el('span', '', effort));
+  if (run.notes) link.append(el('span', '', run.notes));
+  link.append(el('span', 'open', 'Open in Strava'));
+  item.append(link);
   return item;
 }
 
@@ -86,5 +81,4 @@ try {
   $('past-note').textContent = '';
 }
 
-if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('install').hidden = true;
 navigator.serviceWorker?.register('sw.js');
